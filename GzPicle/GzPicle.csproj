@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+  <!-- GzPicle.pdb を出力しない。Debug はデバッグできるように DLL へ埋め込む -->
+  <PropertyGroup>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <DebugType>embedded</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="app.png" />
+    <PackageReference Include="Magick.NET-Q8-x64" Version="14.17.2" GeneratePathProperty="true" />
+  </ItemGroup>
+  <!-- ライセンス文書を出力フォルダーにもコピーする -->
+  <ItemGroup>
+    <None Include="..\LICENSE;..\THIRD-PARTY-NOTICES.md" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\licenses\*.txt" Link="licenses\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(PkgMagick_NET-Q8-x64)\Notice.txt" Link="Notice.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- スクリーンショットの行を除いた README.md を出力フォルダーに作る -->
+  <UsingTask TaskName="WriteOutputReadme" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var pattern = @"(?m)^!\[[^\]]*\]\(docs/images/[^)]*\)[ \t]*\r?\n(\r?\n)?";
+        var text = System.Text.RegularExpressions.Regex.Replace(System.IO.File.ReadAllText(Source), pattern, "");
+        System.IO.File.WriteAllText(Destination, text);
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <Target Name="CreateOutputReadme" AfterTargets="Build">
+    <WriteOutputReadme Source="$(MSBuildProjectDirectory)\..\README.md" Destination="$(OutDir)README.md" />
+  </Target>
+  <Target Name="CreatePublishReadme" AfterTargets="Publish">
+    <WriteOutputReadme Source="$(MSBuildProjectDirectory)\..\README.md" Destination="$(PublishDir)README.md" />
+  </Target>
+</Project>

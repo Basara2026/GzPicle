@@ -1,0 +1,39 @@
+<Window x:Class="GzPicle.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="GzPicle" Width="1100" Height="750" MinWidth="480" MinHeight="320" AllowDrop="True"
+        PreviewKeyDown="OnKey" Drop="OnDrop">
+    <Window.Resources>
+        <ContextMenu x:Key="NormalMenu">
+            <MenuItem Header="スライドショー" Click="OnSlideshow"/>
+            <Separator/>
+            <MenuItem Header="全画面表示" Click="OnFullScreen"/>
+            <Separator/>
+            <MenuItem Header="壁紙レイアウト" Click="OnLayout"/>
+        </ContextMenu>
+        <ContextMenu x:Key="FullScreenMenu">
+            <MenuItem Header="全画面表示終了" Click="OnFullScreen"/>
+        </ContextMenu>
+    </Window.Resources>
+    <DockPanel>
+        <DockPanel x:Name="Bar" DockPanel.Dock="Top" Margin="8" LastChildFill="True">
+            <StackPanel Orientation="Horizontal">
+                <Button Click="OnOpen" Margin="0,0,6,0" ToolTip="開く (Ctrl+O)" AutomationProperties.Name="開く" Width="36" Height="36" Padding="0"><TextBlock Text="&#xE8E5;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"/></Button>
+                <Button Click="OnPrev" Margin="0,0,6,0" ToolTip="前の画像 (←)" AutomationProperties.Name="前" Width="36" Height="36" Padding="0"><TextBlock Text="&#xE76B;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"/></Button>
+                <Button Click="OnNext" Margin="0,0,6,0" ToolTip="次の画像 (→)" AutomationProperties.Name="次" Width="36" Height="36" Padding="0"><TextBlock Text="&#xE76C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"/></Button>
+                <Button Click="OnLayout" Margin="0,0,6,0" ToolTip="壁紙レイアウト" AutomationProperties.Name="壁紙レイアウト" Width="36" Height="36" Padding="0"><TextBlock Text="&#xE771;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"/></Button>
+                <Button Click="OnSlideshow" Margin="0,0,6,0" ToolTip="スライドショー (F5)" AutomationProperties.Name="スライドショー" Width="36" Height="36" Padding="0"><TextBlock Text="&#xE786;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"/></Button>
+                <Button Click="OnFullScreen" ToolTip="全画面表示 (F11)" AutomationProperties.Name="全画面表示" Width="36" Height="36" Padding="0"><TextBlock Text="&#xE740;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"/></Button>
+            </StackPanel>
+            <TextBlock x:Name="Info" HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="12,0,0,0"/>
+        </DockPanel>
+        <Grid x:Name="View" Background="#FF181818" ClipToBounds="True"
+              MouseWheel="OnWheel" MouseLeftButtonDown="OnDown" MouseLeftButtonUp="OnUp" MouseMove="OnMove" SizeChanged="OnViewSize">
+            <Canvas>
+                <Image x:Name="Picture" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality"/>
+            </Canvas>
+            <TextBlock x:Name="Message" Text="画像をドロップするか「開く」を押してください" Foreground="#CCC"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Margin="20"/>
+        </Grid>
+    </DockPanel>
+</Window>
