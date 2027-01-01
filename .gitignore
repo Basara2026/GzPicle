@@ -1,0 +1,21 @@
+# Visual Studio / .NET
+.vs/
+bin/
+obj/
+publish/
+TestResults/
+*.user
+*.suo
+*.userosscache
+*.rsuser
+*.binlog
+*.log
+
+# 実行時に作られるファイル
+GzPicle.settings.json
+wallpaper/
+
+# その他
+*.zip
+Thumbs.db
+Desktop.ini
