@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
@@ -27,7 +28,18 @@ public partial class MainWindow : Window
         // 全画面中は、全画面にする直前に保存した位置を残す
         WindowPlacement.Track(this, "Main", () => !_fullScreen);
         SystemMenu.AddAbout(this);
-        View.ContextMenu = (ContextMenu)Resources["NormalMenu"];
+        var menu = (ContextMenu)Resources["NormalMenu"];
+        View.ContextMenu = menu;
+        var openWith = (MenuItem)menu.Items[4];
+        var delete = (MenuItem)menu.Items[6];
+        View.ContextMenuOpening += (_, _) =>
+        {
+            // 表示中のファイルに合わせてサブメニューを作り直す
+            var file = CurrentPath is { } p && File.Exists(p) ? p : null;
+            openWith.IsEnabled = delete.IsEnabled = file != null;
+            openWith.Items.Clear();
+            if (file != null) OpenWith.Populate(openWith, file, this);
+        };
         Closed += (_, _) => Application.Current.Shutdown();
         if (path != null) Loaded += (_, _) => Open(path);
     }
@@ -248,6 +260,30 @@ public partial class MainWindow : Window
         show.ShowDialog();
         _index = show.Index;
         _ = ShowCurrentAsync();
+    }
+
+    private void OnDelete(object sender, RoutedEventArgs e)
+    {
+        if (CurrentPath is not { } path) return;
+        if (!RecycleBin.Send(new WindowInteropHelper(this).Handle, path))
+        {
+            if (File.Exists(path)) MessageDialog.Show(this, "ごみ箱に入れられませんでした。");
+            return;
+        }
+        // 別のリストにすることで、取得中の並び順は使われなくなる
+        _files = _files.Where(f => f != path).ToList();
+        if (_files.Count > 0)
+        {
+            _index %= _files.Count;
+            _ = ShowCurrentAsync();
+            return;
+        }
+        _index = -1;
+        _loadToken++;
+        Picture.Source = null;
+        Info.Text = "";
+        Title = "GzPicle";
+        Message.Text = "画像をドロップするか「開く」を押してください";
     }
 
     private void OnKey(object sender, KeyEventArgs e)
