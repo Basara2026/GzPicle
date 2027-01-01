@@ -11,7 +11,7 @@
     <SelfContained>false</SelfContained>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
   </PropertyGroup>
   <!-- GzPicle.pdb を出力しない。Debug はデバッグできるように DLL へ埋め込む -->
   <PropertyGroup>
