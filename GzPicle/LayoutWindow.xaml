@@ -10,6 +10,9 @@
             <Button Click="OnCrop" Margin="0,0,6,6" ToolTip="トリミング" AutomationProperties.Name="トリミング" Width="36" Height="36" Padding="0"><TextBlock Text="&#xE7A8;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"/></Button>
             <Button Click="OnFront" Margin="0,0,6,6" ToolTip="最前面へ" AutomationProperties.Name="最前面へ" Width="36" Height="36" Padding="0"><TextBlock Text="&#xE74A;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"/></Button>
             <Button Click="OnBack" Margin="0,0,12,6" ToolTip="最背面へ" AutomationProperties.Name="最背面へ" Width="36" Height="36" Padding="0"><TextBlock Text="&#xE74B;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"/></Button>
+            <ToggleButton x:Name="ColorButton" Click="OnColorPanel" Margin="0,0,12,6" ToolTip="色調整" AutomationProperties.Name="色調整" Width="36" Height="36" Padding="0">
+                <TextBlock Text="&#xE790;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"/>
+            </ToggleButton>
             <ComboBox x:Name="Monitors" ToolTip="設定先のモニター" Margin="0,0,6,6" SelectionChanged="OnMonitorChanged"/>
             <TextBlock Text="格子" VerticalAlignment="Center" Margin="6,0,4,6"/>
             <ComboBox x:Name="Grids" ToolTip="格子の分割数" Margin="0,0,6,6" SelectionChanged="OnOptionChanged"/>
@@ -20,6 +23,34 @@
         </WrapPanel>
         <TextBlock DockPanel.Dock="Bottom" Margin="8,4" TextWrapping="Wrap"
                    Text="ドラッグ:移動 / 角や辺をドラッグ・ホイール:サイズ変更 / Alt:一時的に吸着なし / 矢印キー:微調整 / ダブルクリック:トリミング / Delete:削除"/>
+        <Border x:Name="ColorPanel" DockPanel.Dock="Right" Width="240" Padding="16,12" Visibility="Collapsed">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="ColorControls">
+                    <TextBlock Text="色調整" FontWeight="SemiBold" Margin="0,0,0,16"/>
+                    <DockPanel Margin="0,0,0,4">
+                        <TextBlock x:Name="HueText" DockPanel.Dock="Right" Text="0"/>
+                        <TextBlock Text="色合い"/>
+                    </DockPanel>
+                    <Slider x:Name="HueSlider" Minimum="-180" Maximum="180" TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True"
+                            ValueChanged="OnColorChanged" PreviewMouseDoubleClick="OnSliderDoubleClick" AutomationProperties.Name="色合い" Margin="0,0,0,16"/>
+                    <DockPanel Margin="0,0,0,4">
+                        <TextBlock x:Name="TemperatureText" DockPanel.Dock="Right" Text="0"/>
+                        <TextBlock Text="色温度"/>
+                    </DockPanel>
+                    <Slider x:Name="TemperatureSlider" Minimum="-100" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True"
+                            ValueChanged="OnColorChanged" PreviewMouseDoubleClick="OnSliderDoubleClick" AutomationProperties.Name="色温度" Margin="0,0,0,16"/>
+                    <DockPanel Margin="0,0,0,4">
+                        <TextBlock x:Name="BrightnessText" DockPanel.Dock="Right" Text="0"/>
+                        <TextBlock Text="明るさ"/>
+                    </DockPanel>
+                    <Slider x:Name="BrightnessSlider" Minimum="-100" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True"
+                            ValueChanged="OnColorChanged" PreviewMouseDoubleClick="OnSliderDoubleClick" AutomationProperties.Name="明るさ" Margin="0,0,0,16"/>
+                    <Button Click="OnColorReset" HorizontalAlignment="Right" ToolTip="元に戻す" AutomationProperties.Name="元に戻す" Width="36" Height="36" Padding="0">
+                        <TextBlock Text="&#xE7A7;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"/>
+                    </Button>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
         <Grid Background="#40808080">
             <Viewbox x:Name="Frame" Margin="16">
                 <Grid x:Name="Board" ClipToBounds="True" Background="Black"

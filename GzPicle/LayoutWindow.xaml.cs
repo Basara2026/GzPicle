@@ -41,6 +41,8 @@ public partial class LayoutWindow : Window
         Grids.SelectedIndex = Math.Max(0, Array.IndexOf(Divisions, s.GridDivision));
         Colors.SelectedIndex = Math.Clamp(s.BackgroundIndex, 0, Backgrounds.Length - 1);
         SnapBox.IsChecked = s.Snap;
+        ColorButton.IsChecked = s.ShowColorPanel;
+        OnColorPanel(this, null);
         _ready = true;
         OnMonitorChanged(this, null);
         OnOptionChanged(this, null);
@@ -130,7 +132,7 @@ public partial class LayoutWindow : Window
     private void OnCrop(object sender, RoutedEventArgs e)
     {
         if (_active == null) return;
-        var dlg = new CropWindow(_active.Original, _active.Crop) { Owner = this };
+        var dlg = new CropWindow(_active.AdjustedOriginal, _active.Crop) { Owner = this };
         if (dlg.ShowDialog() == true) _active.SetCrop(dlg.Result);
         Redraw();
     }
@@ -161,6 +163,59 @@ public partial class LayoutWindow : Window
         Redraw();
     }
 
+    // ---- 色調整 ----
+    private LayoutItem? _colorItem; // スライダーに値を表示している画像
+    private bool _syncing;
+
+    private void OnColorPanel(object sender, RoutedEventArgs? e)
+    {
+        var show = ColorButton.IsChecked == true;
+        App.Settings.ShowColorPanel = show;
+        ColorPanel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void SyncColorPanel()
+    {
+        ColorControls.IsEnabled = _active != null;
+        if (_colorItem == _active) return;
+        _colorItem = _active;
+        SetSliders(_active?.Hue ?? 0, _active?.Temperature ?? 0, _active?.Brightness ?? 0);
+    }
+
+    private void SetSliders(double hue, double temperature, double brightness)
+    {
+        _syncing = true;
+        (HueSlider.Value, TemperatureSlider.Value, BrightnessSlider.Value) = (hue, temperature, brightness);
+        _syncing = false;
+        ShowValues();
+    }
+
+    private void ShowValues()
+    {
+        HueText.Text = HueSlider.Value.ToString("+0;-0;0");
+        TemperatureText.Text = TemperatureSlider.Value.ToString("+0;-0;0");
+        BrightnessText.Text = BrightnessSlider.Value.ToString("+0;-0;0");
+    }
+
+    private void OnColorChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_syncing || !_ready) return;
+        ShowValues();
+        _active?.SetColor(HueSlider.Value, TemperatureSlider.Value, BrightnessSlider.Value);
+    }
+
+    private void OnSliderDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        ((Slider)sender).Value = 0;
+        e.Handled = true;
+    }
+
+    private void OnColorReset(object sender, RoutedEventArgs e)
+    {
+        SetSliders(0, 0, 0);
+        _active?.SetColor(0, 0, 0);
+    }
+
     // ---- 補助線と枠 ----
     /// <summary>画面上の1ピクセルがボード上で何単位か。</summary>
     private double Unit
@@ -176,6 +231,7 @@ public partial class LayoutWindow : Window
     private void Redraw()
     {
         if (!_ready) return;
+        SyncColorPanel();
         Overlay.Children.Clear();
         var u = Unit;
         var n = App.Settings.GridDivision;
@@ -341,6 +397,7 @@ public partial class LayoutWindow : Window
     private void OnKey(object sender, KeyEventArgs e)
     {
         if (_active == null || Keyboard.FocusedElement is ComboBox or ComboBoxItem) return;
+        if (Keyboard.FocusedElement is Slider && e.Key != Key.Delete) return;
         var step = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 10 : 1;
         var r = _active.Bounds;
         switch (e.Key)
@@ -371,7 +428,7 @@ public partial class LayoutWindow : Window
         using (var dc = visual.RenderOpen())
         {
             dc.DrawRectangle(Board.Background, null, new Rect(0, 0, W, H));
-            foreach (var it in _items) dc.DrawImage(it.Visible, it.Bounds);
+            foreach (var it in _items) dc.DrawImage(it.Rendered, it.Bounds);
         }
         var target = new RenderTargetBitmap(monitor.Width, monitor.Height, 96, 96, PixelFormats.Pbgra32);
         target.Render(visual);

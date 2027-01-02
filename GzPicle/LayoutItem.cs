@@ -12,6 +12,28 @@ public class LayoutItem
     public Int32Rect Crop { get; private set; }
     public BitmapSource Visible { get; private set; }
     public Rect Bounds { get; private set; }
+    public double Hue { get; private set; }
+    public double Temperature { get; private set; }
+    public double Brightness { get; private set; }
+    private bool Adjusted => Hue != 0 || Temperature != 0 || Brightness != 0;
+    private BitmapSource? _preview;
+
+    /// <summary>壁紙の書き出しに使う、色調整済みの画像(元の解像度)。</summary>
+    public BitmapSource Rendered => Adjusted ? ColorAdjust.Apply(Visible, Hue, Temperature, Brightness) : Visible;
+
+    /// <summary>トリミング画面に表示する、色調整済みの元画像全体。</summary>
+    public BitmapSource AdjustedOriginal => Adjusted ? ColorAdjust.Apply(Original, Hue, Temperature, Brightness) : Original;
+
+    public void SetColor(double hue, double temperature, double brightness)
+    {
+        (Hue, Temperature, Brightness) = (hue, temperature, brightness);
+        Refresh();
+    }
+
+    private void Refresh() => View.Source = Adjusted
+        ? ColorAdjust.Apply(_preview ??= ColorAdjust.Shrink(Visible, 2048), Hue, Temperature, Brightness)
+        : Visible;
+
     public Image View { get; } = new() { Stretch = Stretch.Fill };
 
     public LayoutItem(BitmapSource source)
@@ -39,7 +61,8 @@ public class LayoutItem
         Crop = crop;
         Visible = new CroppedBitmap(Original, crop);
         Visible.Freeze();
-        View.Source = Visible;
+        _preview = null;
+        Refresh();
         double w = crop.Width * scale, h = crop.Height * scale;
         Place(new Rect(center.X - w / 2, center.Y - h / 2, w, h));
     }

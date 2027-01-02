@@ -12,6 +12,7 @@ public class Settings
     public int GridDivision { get; set; } = 4;
     public bool Snap { get; set; } = true;
     public int BackgroundIndex { get; set; }
+    public bool ShowColorPanel { get; set; }
 
     private static string FilePath => Path.Combine(AppContext.BaseDirectory, "GzPicle.settings.json");
 
